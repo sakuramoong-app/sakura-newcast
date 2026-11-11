@@ -1028,6 +1028,7 @@
     'わか': { emoji: '🦉', color: '#8a6fd1', bg: '#f6f2fe' }
   };
   if (window.StaffIcons) StaffIcons.patch(STAFF_MARKS);   // 👤 記録簿の「自分のアイコン」で変えたもの（全アプリ共通）
+  function siEm(o){ return (window.StaffIcons && StaffIcons.html) ? StaffIcons.html(o) : ((o && o.emoji) || ""); }   // 👤 Googleの写真にした人は写真（なければ絵文字）
   function staffMark(name){ return STAFF_MARKS[name] || { emoji: '🌸', color: '#c9556a', bg: '#FDF3F5' }; }
 
   // サクラ・ラナ系のランク別バックプリセット（60分・90分・120分）
@@ -1680,7 +1681,7 @@
           var origIdx = item.originalIndex;
           var mk = staffMark(c.author);
           html += '<div class="room-comment" id="commentView_' + idx + '_' + origIdx + '" style="border-left-color:' + mk.color + ';background:' + mk.bg + ';">';
-          html += '<div class="room-comment-meta"><span class="room-comment-who" style="color:' + mk.color + ';">' + mk.emoji + ' ' + escapeHtml(c.author || '内勤') + '</span>　' + formatDate(c.at) + (c.editedAt ? '　（編集済み）' : '') + '</div>';
+          html += '<div class="room-comment-meta"><span class="room-comment-who" style="color:' + mk.color + ';">' + siEm(mk) + ' ' + escapeHtml(c.author || '内勤') + '</span>　' + formatDate(c.at) + (c.editedAt ? '　（編集済み）' : '') + '</div>';
           if(c.text){
             html += '<div class="room-comment-text">' + escapeHtml(c.text) + '</div>';
           }
@@ -2056,7 +2057,7 @@
     el.innerHTML = NAIKIN_MEMBERS.map(function(m){
       var on = dueCtx.members.indexOf(m.id) >= 0;
       return '<button type="button" class="sm-mem' + (on ? ' on' : '') + '" style="border-color:' + m.color + ';' + (on ? 'background:' + m.color + ';color:#fff;' : 'color:' + m.color + ';') + '" '
-           + 'onclick="toggleDueMember(\'' + m.id + '\')">' + m.emoji + ' ' + m.name + '</button>';
+           + 'onclick="toggleDueMember(\'' + m.id + '\')">' + siEm(m) + ' ' + m.name + '</button>';
     }).join('');
   }
   function toggleDueMember(id){
