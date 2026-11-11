@@ -1027,6 +1027,7 @@
     'かみ': { emoji: '🌙', color: '#3b5bdb', bg: '#f0f3fe' },
     'わか': { emoji: '🦉', color: '#8a6fd1', bg: '#f6f2fe' }
   };
+  if (window.StaffIcons) StaffIcons.patch(STAFF_MARKS);   // 👤 記録簿の「自分のアイコン」で変えたもの（全アプリ共通）
   function staffMark(name){ return STAFF_MARKS[name] || { emoji: '🌸', color: '#c9556a', bg: '#FDF3F5' }; }
 
   // サクラ・ラナ系のランク別バックプリセット（60分・90分・120分）
@@ -1994,6 +1995,7 @@
     { id: 'kami', name: 'かみ', emoji: '🌙', color: '#3b5bdb' },
     { id: 'waka', name: 'わか', emoji: '🦉', color: '#8a6fd1' }
   ];
+  if (window.StaffIcons) StaffIcons.patch(NAIKIN_MEMBERS);
   var dueCtx = null;   // { roomId, key, members: [] }
 
   function openDueModal(roomId, key){
