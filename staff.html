@@ -1607,7 +1607,8 @@
       html += '<div class="room-choice-row"><span>在籍店舗</span><span class="room-choice-val">' + (storeNames.length ? escapeHtml(storeNames.join('、')) : '未設定') + '</span></div>';
       html += '<div class="room-choice-row"><span>メールアドレス</span><span class="room-choice-val">' + (room.email ? escapeHtml(room.email) : '未入力') + '</span></div>';
 
-      html += '<a class="profile-link-btn" href="https://sakuramoong-app.github.io/cast-sakura-profile/staff.html" target="_blank">📋 在籍プロフィール管理ページを開く</a>';
+      // 📋 台帳で開く（2026/11/18 店長：前は古いプロフの管理画面に飛んでいた）。台帳とつながっていなければ、台帳でつなぐ子をえらべる
+      html += '<a class="profile-link-btn" href="https://sakuramoong-app.github.io/portal/kirokubo/index.html?room=' + encodeURIComponent(room.roomId) + '&name=' + encodeURIComponent(room.castName || '') + '" target="_blank">📋 キャスト台帳で開く</a>';
 
       var hasCostume = costumeUrls.some(function(u){ return !!u; });
       if(hasCostume){
