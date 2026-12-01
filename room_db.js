@@ -532,6 +532,21 @@ function defaultChecklist() {
         checklist: defaultChecklist(), talk_checklist: defaultTalkChecklist(),
         stores: x.stores, back_cutie: x.backCutie, back_gokumon: x.backGokumon,
       }).select('created_at').single());
+      // 🗂 キャスト台帳とつなぐ（2026/12/1 店長）：同じ名前の子がいなければ、台帳の「入店前」に自動でできる（データベースのしくみ）
+      //   同じ名前の子が台帳にいたら、ここで「同じ人？」と聞く → OK＝その子につなぐ／キャンセル＝台帳に新しく作る
+      try {
+        const nk = s => String(s || '').normalize('NFKC').replace(/\s/g, '').toLowerCase(), want = nk(b.castName);
+        const linked = q(await sb.from('master_casts').select('id').contains('room_ids', [roomId])) || [];
+        if (want && !linked.length) {
+          const all = q(await sb.from('master_casts').select('id,official_name,temp_name,shift_name,aliases,status').neq('status', 'left')) || [];
+          const cand = all.find(m => [m.official_name, m.temp_name, m.shift_name, ...(m.aliases || [])].some(x => x && nk(x) === want));
+          if (cand) {
+            const nm = cand.official_name || cand.temp_name;
+            const same = confirm(`キャスト台帳に「${nm}」がいます。\n\nこの在籍ルームの子と同じ人ですか？\n\nOK ＝ 同じ人（台帳の「${nm}」とつなぐ）\nキャンセル ＝ 別の人（台帳に新しく作る）`);
+            await sb.rpc('room_daicho_link', { p_room: roomId, p_cast_id: same ? cand.id : null });
+          }
+        }
+      } catch (e) { console.warn('台帳とつなぐ', e); }
       return { roomId, createdAt: iso(row.created_at) };
     },
 
