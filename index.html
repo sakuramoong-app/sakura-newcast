@@ -967,6 +967,7 @@
       html += '</label>';
     }
     html += '</div>';
+    if(canAddMore || urls.length < showSlots) html += '<div style="font-size:12px;color:#888;margin-top:4px">💡 パソコンは、写真をコピーして <b>Ctrl＋V</b> で貼りつけても入ります（あいている枠に入ります）</div>';
     if(!canAddMore){
       html += '<p style="font-size:11px;color:var(--sub);margin-top:6px;">上限（' + COSTUME_MAX_SLOTS_LOCAL + '着）まで送りました。</p>';
     }
@@ -1756,6 +1757,23 @@
     if(labelEl) labelEl.textContent = doneCount + ' / ' + items.length + ' 完了';
   }
 
+  // 12/3 店長：衣装の写真は Ctrl＋V（貼りつけ）でも入る。あいている枠（なければ「追加する」）に入れる
+  document.addEventListener('paste', function(e){
+    var t = e.target;
+    if(t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type !== 'file'))) return;   // 文の欄に貼ったときは、ふつうの貼りつけ
+    var items = (e.clipboardData || window.clipboardData || {}).items; if(!items) return;
+    var file = null;
+    for(var i = 0; i < items.length; i++){ if(items[i].type.indexOf('image') === 0){ file = items[i].getAsFile(); break; } }
+    if(!file) return;
+    var slots = [].slice.call(document.querySelectorAll('.costume-slot'));
+    if(!slots.length) return;
+    var empty = slots.filter(function(s){ return !s.querySelector('img'); })[0];
+    if(!empty){ alert('衣装の写真は、もう入れられません（上限です）'); return; }
+    var inp = empty.querySelector('input[type=file]'), m = inp && String(inp.getAttribute('onchange') || '').match(/handleCostumeUpload\((\d+)/);
+    if(!m) return;
+    e.preventDefault();
+    handleCostumeUpload(Number(m[1]), { files: [file] });
+  });
   function handleCostumeUpload(slot, input){
     var file = input.files[0];
     if(!file) return;
